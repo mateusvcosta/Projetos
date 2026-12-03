@@ -131,7 +131,9 @@ public sealed class MembersView : ContentView
             AppSession.Members.Clear();
             AppSession.Members.AddRange(members.Select(member => new TeamMember
             {
-                Id = member.Id,
+                Id = string.IsNullOrWhiteSpace(member.MemberCode)
+                    ? member.Id
+                    : member.MemberCode,
                 Name = member.Name,
                 Role = member.RoleId ?? "Membro",
                 TunaName = member.TunaName ?? "",

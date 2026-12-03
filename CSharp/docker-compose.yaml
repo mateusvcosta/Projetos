@@ -91,6 +91,23 @@ services:
     networks:
       - tunaengine
 
+  checklists-service:
+    build:
+      context: ./TunaEngine.ChecklistsService
+      dockerfile: dockerfile
+    image: tunaengine-checklists-service:local
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_URLS: http://+:8080
+      MongoDb__ConnectionString: mongodb://${MONGO_ROOT_USERNAME:-tunaengine}:${MONGO_ROOT_PASSWORD:-change-this-local-password}@mongodb:27017/?authSource=admin
+    expose:
+      - "8080"
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    networks:
+      - tunaengine
+
   gateway:
     build:
       context: ./TunaEngine.Gateway
@@ -103,6 +120,7 @@ services:
       EventsServiceUrl: http://events-service:8080/
       DocumentsServiceUrl: http://documents-service:8080/
       InventoryServiceUrl: http://inventory-service:8080/
+      ChecklistsServiceUrl: http://checklists-service:8080/
     ports:
       - "${GATEWAY_PORT:-8080}:8080"
     depends_on:
@@ -113,6 +131,8 @@ services:
       documents-service:
         condition: service_started
       inventory-service:
+        condition: service_started
+      checklists-service:
         condition: service_started
     networks:
       - tunaengine

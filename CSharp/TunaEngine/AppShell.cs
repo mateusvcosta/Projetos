@@ -20,7 +20,10 @@ public sealed class AppShell : Shell
             Title = "Entrar",
             ContentTemplate = new DataTemplate(() => new LoginView(apiClient, response =>
             {
-                AppSession.ProfileMemberId = response.Id;
+                AppSession.ProfileMemberObjectId = response.Id;
+                AppSession.ProfileMemberId = string.IsNullOrWhiteSpace(response.MemberCode)
+                    ? response.Id
+                    : response.MemberCode;
                 AppSession.ProfileName = response.Name;
                 AppSession.ProfileEmail = response.Email;
                 AppSession.ProfileRole = response.RoleId ?? "";
@@ -68,6 +71,7 @@ public sealed class AppShell : Shell
             return;
 
         AppSession.ProfileMemberId = "";
+        AppSession.ProfileMemberObjectId = "";
         AppSession.ProfileName = "";
         AppSession.ProfileEmail = "";
         AppSession.ProfileRole = "";

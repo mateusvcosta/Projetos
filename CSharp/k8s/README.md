@@ -1,6 +1,14 @@
 # Kubernetes deployment
 
-No Docker Desktop:
+## Minikube with Helm
+
+For a complete Minikube deployment managed as one Helm release, follow
+[`helm/tunaengine/README.md`](../helm/tunaengine/README.md). The chart installs
+the gateway, all API services, MongoDB, and MongoDB's persistent volume claim.
+
+## Existing manifest workflow
+
+The manifest workflow below is retained for Docker Desktop Kubernetes.
 
 1. Abra Docker Desktop.
 2. Em Settings, selecione Kubernetes.
@@ -13,9 +21,10 @@ kubectl config use-context docker-desktop
 kubectl get nodes
 ```
 
-Build and publish the five images to a registry accessible by the cluster.
+Build and publish all six images to a registry accessible by the cluster.
 
-Update `mongodb-secret.yaml` before applying it. Do not commit real credentials.
+Create the `mongodb-secret` Secret in the `tunaengine` namespace before applying
+the manifests. Do not commit real credentials.
 
 Apply resources:
 

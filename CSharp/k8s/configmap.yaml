@@ -8,3 +8,4 @@ data:
   EventsServiceUrl: "http://events-service.tunaengine.svc.cluster.local:8080/"
   DocumentsServiceUrl: "http://documents-service.tunaengine.svc.cluster.local:8080/"
   InventoryServiceUrl: "http://inventory-service.tunaengine.svc.cluster.local:8080/"
+  ChecklistsServiceUrl: "http://checklists-service.tunaengine.svc.cluster.local:8080/"

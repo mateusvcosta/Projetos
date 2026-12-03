@@ -51,13 +51,13 @@ public sealed class ProfileView : ContentView
         var popup = new EditProfilePopup();
         var draft = await ModalOverlay.ShowAsync(
             shell.CurrentPage, popup, popup.Completion, popup.Cancel);
-        if (draft is null || string.IsNullOrWhiteSpace(AppSession.ProfileMemberId))
+        if (draft is null || string.IsNullOrWhiteSpace(AppSession.ProfileMemberObjectId))
             return;
 
         try
         {
             await _apiClient.PutAsync(
-                $"api/members/{AppSession.ProfileMemberId}",
+                $"api/members/{AppSession.ProfileMemberObjectId}",
                 new
                 {
                     name = draft.Name,
@@ -151,7 +151,7 @@ public sealed class ProfileView : ContentView
 
     private async Task LoadMemberAsync()
     {
-        if (string.IsNullOrWhiteSpace(AppSession.ProfileMemberId))
+        if (string.IsNullOrWhiteSpace(AppSession.ProfileMemberObjectId))
         {
             return;
         }
@@ -159,7 +159,7 @@ public sealed class ProfileView : ContentView
         try
         {
             var member = await _apiClient.GetAsync<ApiMember>(
-                $"api/members/{AppSession.ProfileMemberId}");
+                $"api/members/{AppSession.ProfileMemberObjectId}");
             AppSession.ProfileName = member.Name;
             AppSession.ProfileEmail = member.Email ?? "";
             AppSession.ProfileTunaName = member.TunaName ?? "";

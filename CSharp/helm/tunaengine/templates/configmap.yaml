@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "tunaengine.appName" (dict "root" . "name" "gateway-config") }}
+  labels:
+    {{- include "tunaengine.labels" . | nindent 4 }}
+data:
+  MembersServiceUrl: "http://{{ include "tunaengine.appName" (dict "root" . "name" "members-service") }}:{{ .Values.services.members.service.port }}/"
+  EventsServiceUrl: "http://{{ include "tunaengine.appName" (dict "root" . "name" "events-service") }}:{{ .Values.services.events.service.port }}/"
+  DocumentsServiceUrl: "http://{{ include "tunaengine.appName" (dict "root" . "name" "documents-service") }}:{{ .Values.services.documents.service.port }}/"
+  InventoryServiceUrl: "http://{{ include "tunaengine.appName" (dict "root" . "name" "inventory-service") }}:{{ .Values.services.inventory.service.port }}/"
+  ChecklistsServiceUrl: "http://{{ include "tunaengine.appName" (dict "root" . "name" "checklists-service") }}:{{ .Values.services.checklists.service.port }}/"

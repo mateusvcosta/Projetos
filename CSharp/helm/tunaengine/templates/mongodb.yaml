@@ -1,0 +1,83 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "tunaengine.appName" (dict "root" . "name" "mongodb") }}
+  labels:
+    {{- include "tunaengine.labels" . | nindent 4 }}
+spec:
+  clusterIP: None
+  selector:
+    {{- include "tunaengine.selectorLabels" (dict "Chart" .Chart "Release" .Release "component" "mongodb") | nindent 4 }}
+  ports:
+    - name: mongodb
+      port: {{ .Values.mongodb.port }}
+      targetPort: mongodb
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: {{ include "tunaengine.appName" (dict "root" . "name" "mongodb") }}
+  labels:
+    {{- include "tunaengine.labels" . | nindent 4 }}
+spec:
+  serviceName: {{ include "tunaengine.appName" (dict "root" . "name" "mongodb") }}
+  replicas: 1
+  selector:
+    matchLabels:
+      {{- include "tunaengine.selectorLabels" (dict "Chart" .Chart "Release" .Release "component" "mongodb") | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "tunaengine.selectorLabels" (dict "Chart" .Chart "Release" .Release "component" "mongodb") | nindent 8 }}
+    spec:
+      containers:
+        - name: mongodb
+          image: "{{ .Values.mongodb.image.repository }}:{{ .Values.mongodb.image.tag }}"
+          imagePullPolicy: {{ .Values.mongodb.image.pullPolicy }}
+          ports:
+            - name: mongodb
+              containerPort: {{ .Values.mongodb.port }}
+          env:
+            - name: MONGO_INITDB_ROOT_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: {{ default (include "tunaengine.appName" (dict "root" . "name" "mongodb-auth")) .Values.mongodb.auth.existingSecret }}
+                  key: MONGO_INITDB_ROOT_USERNAME
+            - name: MONGO_INITDB_ROOT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ default (include "tunaengine.appName" (dict "root" . "name" "mongodb-auth")) .Values.mongodb.auth.existingSecret }}
+                  key: MONGO_INITDB_ROOT_PASSWORD
+          resources:
+            {{- toYaml .Values.mongodb.resources | nindent 12 }}
+          readinessProbe:
+            exec:
+              command:
+                - mongosh
+                - --quiet
+                - --eval
+                - "db.adminCommand('ping').ok"
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 10
+          livenessProbe:
+            tcpSocket:
+              port: mongodb
+            initialDelaySeconds: 20
+            periodSeconds: 10
+            timeoutSeconds: 5
+          volumeMounts:
+            - name: mongodb-data
+              mountPath: /data/db
+  volumeClaimTemplates:
+    - metadata:
+        name: mongodb-data
+      spec:
+        accessModes:
+          - ReadWriteOnce
+        {{ if .Values.mongodb.persistence.storageClass }}
+        storageClassName: {{ .Values.mongodb.persistence.storageClass | quote }}
+        {{ end }}
+        resources:
+          requests:
+            storage: {{ .Values.mongodb.persistence.size }}

@@ -2,6 +2,7 @@ using Microsoft.Maui.Layouts;
 using System.Net.Http;
 using System.Text.Json;
 using TunaEngine.Services;
+using TunaEngine.Views.Popups;
 
 namespace TunaEngine.Views;
 
@@ -203,7 +204,9 @@ public sealed class HomeView : ContentView
                 {
                     _eventList.Children.Add(ViewTheme.EventCard(
                         entry.Event.Name,
-                        $"{entry.Date:dd/MM/yyyy} · {entry.Event.Location}"));
+                        $"{entry.Date:dd/MM/yyyy} · {entry.Event.Location}",
+                        "Ver detalhes",
+                        () => ShowEventDetailsAsync(entry.Event)));
                 }
             }
         }
@@ -213,6 +216,33 @@ public sealed class HomeView : ContentView
             _status.Text = $"Não foi possível carregar os dados: {exception.Message}";
             _status.TextColor = ViewTheme.Error;
             _retryButton.IsVisible = true;
+        }
+    }
+
+    private async Task ShowEventDetailsAsync(ApiEvent eventDetails)
+    {
+        var shell = Shell.Current;
+        if (shell is null)
+        {
+            return;
+        }
+
+        var popup = new EventDetailsPopup(eventDetails, _apiClient);
+        await ModalOverlay.ShowAsync(
+            shell.CurrentPage,
+            popup,
+            popup.Completion,
+            popup.Cancel);
+        await LoadDashboardAsync();
+    }
+
+
+    private async Task ShowDashboardErrorAsync(string message)
+    {
+        var shell = Shell.Current;
+        if (shell is not null)
+        {
+            await shell.DisplayAlertAsync("Eventos", message, "OK");
         }
     }
 }

@@ -51,7 +51,7 @@ public sealed class MembersController(MembersInterface membersService):Controlle
 
         return member is null
             ? Unauthorized(new { error = "Invalid email or password." })
-            : Ok(new LoginResponse(member.Id, member.Name, member.Email, member.RoleId));
+            : Ok(new LoginResponse(member.Id, member.MemberId, member.Name, member.Email, member.RoleId));
     }
 
     [HttpPost]

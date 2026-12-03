@@ -77,20 +77,19 @@ internal static class ViewTheme
 
     public static Border EventCard(string title, string description)
     {
+        return EventCard(title, description, null, null);
+    }
+
+    public static Border EventCard(string title, string description, string? actionText, Func<Task>? action)
+    {
         var row = new Grid
         {
             ColumnDefinitions =
             {
-                new ColumnDefinition(new GridLength(4)),
-                new ColumnDefinition(GridLength.Star)
+                new ColumnDefinition(GridLength.Star),
+                new ColumnDefinition(GridLength.Auto)
             }
         };
-        row.Add(new BoxView
-        {
-            Color = Accent,
-            WidthRequest = 4,
-            VerticalOptions = LayoutOptions.Fill
-        }, 0, 0);
 
         var copy = Stack(
             TextLabel(title, 15, true),
@@ -98,7 +97,14 @@ internal static class ViewTheme
         copy.Spacing = 4;
         copy.Padding = new Thickness(16, 14);
         copy.VerticalOptions = LayoutOptions.Center;
-        row.Add(copy, 1, 0);
+        row.Add(copy, 0, 0);
+        if (!string.IsNullOrWhiteSpace(actionText) && action is not null)
+        {
+            var button = Action(actionText, action, primary: false);
+            button.VerticalOptions = LayoutOptions.Center;
+            button.Margin = new Thickness(0, 0, 14, 0);
+            row.Add(button, 1, 0);
+        }
         return new Border
         {
             BackgroundColor = Surface,
@@ -218,7 +224,10 @@ internal static class ViewTheme
             }
             finally
             {
-                button.Text = originalText;
+                if (button.Text == "A processar...")
+                {
+                    button.Text = originalText;
+                }
                 button.IsEnabled = true;
                 isProcessing = false;
             }

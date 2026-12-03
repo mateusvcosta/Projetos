@@ -356,6 +356,7 @@ public sealed class LoginView : ContentPage
                 _authenticated(new ApiLoginResponse
                 {
                     Id = "DEMO-0001",
+                    MemberCode = "DEMO-0001",
                     Name = "Utilizador demo",
                     Email = OfflineDemoEmail,
                     RoleId = "DEMO"

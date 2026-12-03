@@ -59,6 +59,9 @@ public sealed class AddEventPopup : ContentView
         if (existing is not null)
         {
             _participants.AddRange(existing.Participants);
+            _participants.RemoveAll(participant =>
+                !AppSession.Members.Any(member =>
+                    string.Equals(member.Id, participant.MemberId, StringComparison.OrdinalIgnoreCase)));
             _instruments.AddRange(existing.Instruments_Needed);
             _rides.AddRange(existing.Boleias);
         }

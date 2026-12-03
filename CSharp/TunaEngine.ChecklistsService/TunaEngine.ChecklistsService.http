@@ -1,0 +1,6 @@
+@TunaEngine.ChecklistsService_HostAddress = http://localhost:5277
+
+GET {{TunaEngine.ChecklistsService_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

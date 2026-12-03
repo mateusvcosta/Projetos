@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("TunaEngine.MembersService")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+5653a533b7eb9225d880aa0fc127059207624f9b")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
 [assembly: System.Reflection.AssemblyProductAttribute("TunaEngine.MembersService")]
 [assembly: System.Reflection.AssemblyTitleAttribute("TunaEngine.MembersService")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

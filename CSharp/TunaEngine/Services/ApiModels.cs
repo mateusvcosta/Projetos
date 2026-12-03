@@ -70,6 +70,8 @@ public sealed class ApiLoginRequest
 public sealed class ApiLoginResponse
 {
     public string Id { get; init; } = "";
+    [JsonPropertyName("memberId")]
+    public string? MemberCode { get; init; }
     public string Name { get; init; } = "";
     public string Email { get; init; } = "";
     public string? RoleId { get; init; }
@@ -103,6 +105,10 @@ public sealed class ApiEvent
     public List<ApiEventParticipant> Participants { get; set; } = [];
     public List<ApiEventInstrument> Instruments_Needed { get; set; } = [];
     public List<ApiEventRide> Boleias { get; set; } = [];
+    [JsonPropertyName("ride_Request_Ids")]
+    public List<string> RideRequestMemberIds { get; set; } = [];
+    [JsonPropertyName("direct_Travel_Ids")]
+    public List<string> DirectTravelMemberIds { get; set; } = [];
 }
 
 public sealed class ApiEventRequest
@@ -119,6 +125,10 @@ public sealed class ApiEventRequest
     public List<ApiEventParticipant> Participants { get; init; } = [];
     public List<ApiEventInstrument> Instruments_Needed { get; init; } = [];
     public List<ApiEventRide> Boleias { get; init; } = [];
+    [JsonPropertyName("ride_Request_Ids")]
+    public List<string> RideRequestMemberIds { get; init; } = [];
+    [JsonPropertyName("direct_Travel_Ids")]
+    public List<string> DirectTravelMemberIds { get; init; } = [];
 }
 
 public sealed class ApiEventParticipant

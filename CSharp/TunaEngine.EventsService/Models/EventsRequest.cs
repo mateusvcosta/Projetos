@@ -9,6 +9,8 @@ public sealed class EventsRequest
     public List<EventParticipant> Participants { get; init; } = [];
     public List<EventInstrument> Instruments_Needed { get; init; } = [];
     public List<EventRide> Boleias { get; init; } = [];
+    public List<string> Ride_Request_Ids { get; init; } = [];
+    public List<string> Direct_Travel_Ids { get; init; } = [];
 
     public Dictionary<string, string[]> GetValidationErrors(bool requireBusinessId = false)
     {
@@ -56,6 +58,8 @@ public sealed class EventsRequest
         Location = Location!.Trim(),
         Participants = Participants,
         Instruments_Needed = Instruments_Needed,
-        Boleias = Boleias
+        Boleias = Boleias,
+        Ride_Request_Ids = Ride_Request_Ids,
+        Direct_Travel_Ids = Direct_Travel_Ids
     };
 }

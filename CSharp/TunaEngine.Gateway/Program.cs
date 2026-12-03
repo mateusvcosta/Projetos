@@ -7,7 +7,8 @@ var services = new[]
     new ServiceRoute("members", "MembersServiceUrl", ["/api/members/{**catch-all}", "/api/roles/{**catch-all}"]),
     new ServiceRoute("events", "EventsServiceUrl", ["/api/events/{**catch-all}"]),
     new ServiceRoute("documents", "DocumentsServiceUrl", ["/api/documents/{**catch-all}", "/api/doc-types/{**catch-all}"]),
-    new ServiceRoute("inventory", "InventoryServiceUrl", ["/api/inventory/{**catch-all}"])
+    new ServiceRoute("inventory", "InventoryServiceUrl", ["/api/inventory/{**catch-all}"]),
+    new ServiceRoute("checklists", "ChecklistsServiceUrl", ["/api/checklists/{**catch-all}"])
 };
 
 var routes = services

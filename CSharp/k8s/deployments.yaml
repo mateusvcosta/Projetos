@@ -181,3 +181,39 @@ spec:
             httpGet: { path: /health/ready, port: 8080 }
             initialDelaySeconds: 5
             periodSeconds: 5
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: checklists-service
+  namespace: tunaengine
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: checklists-service
+  template:
+    metadata:
+      labels:
+        app: checklists-service
+    spec:
+      containers:
+        - name: checklists-service
+          image: tunaengine-checklists-service:local
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 8080
+          env:
+            - name: ASPNETCORE_URLS
+              value: "http://+:8080"
+          envFrom:
+            - secretRef:
+                name: mongodb-secret
+          livenessProbe:
+            httpGet: { path: /health/live, port: 8080 }
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          readinessProbe:
+            httpGet: { path: /health/ready, port: 8080 }
+            initialDelaySeconds: 5
+            periodSeconds: 5

@@ -30,6 +30,12 @@ public sealed class Events
 
     [BsonElement("Boleias")]
     public List<EventRide> Boleias { get; set; } = [];
+
+    [BsonElement("Ride_Request_Ids")]
+    public List<string> Ride_Request_Ids { get; set; } = [];
+
+    [BsonElement("Direct_Travel_Ids")]
+    public List<string> Direct_Travel_Ids { get; set; } = [];
 }
 
 public sealed class EventParticipant
