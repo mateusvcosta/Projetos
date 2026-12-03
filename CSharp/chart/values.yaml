@@ -1,0 +1,36 @@
+image:
+  prefix: tunaengine-
+  tag: local
+  pullPolicy: IfNotPresent
+containerPort: 8080
+replicas: 1
+resources:
+  requests: {cpu: 50m, memory: 64Mi}
+  limits: {cpu: 500m, memory: 256Mi}
+env:
+  DOTNET_ENVIRONMENT: Production
+apis:
+  gateway: {port: 8080}
+  inventory: {port: 8080, database: Inventory, dbKeys: [InventoryDatabaseName]}
+  documents: {port: 8080, database: Documents, dbKeys: [DocumentsDatabaseName, DocumentTypesDatabaseName]}
+  members: {port: 8080, database: Members, dbKeys: [MembersDatabaseName, RolesDatabaseName]}
+  events: {port: 8080, database: Events, dbKeys: [EventsDatabaseName]}
+mongo:
+  image: mongo:7.0
+  port: 27017
+  storage: 1Gi
+  resources:
+    requests: {cpu: 100m, memory: 256Mi}
+    limits: {cpu: "1", memory: 1Gi}
+orchestrator:
+  port: 8090
+  replicas: 1
+  maxReplicas: 4
+  quotaCpu: 8
+  maxQuotaCpu: 12
+  modelEndpoint: ""
+  modelName: ""
+  modelKeySecret: ""
+  resources:
+    requests: {cpu: 25m, memory: 64Mi}
+    limits: {cpu: 250m, memory: 192Mi}

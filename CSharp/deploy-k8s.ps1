@@ -1,45 +1,28 @@
-$ErrorActionPreference = "Stop"
-
-$root = $PSScriptRoot
-Set-Location $root
-
-$mongoUri = [Environment]::GetEnvironmentVariable("TUNAENGINE_MONGODB_URI")
-if ([string]::IsNullOrWhiteSpace($mongoUri)) {
-    throw "Set TUNAENGINE_MONGODB_URI to the MongoDB Atlas connection string before deploying."
+param(
+    [string]$Profile = 'minikube',
+    [string]$Namespace = 'scc-demo',
+    [string]$Release = 'scc'
+)
+$ErrorActionPreference = 'Stop'
+if ($env:OS -eq 'Windows_NT' -and !(Get-Command helm -ErrorAction SilentlyContinue)) {
+    # WinGet may have updated the persisted PATH after this terminal started.
+    $paths = @(
+        [Environment]::GetEnvironmentVariable('Path', 'User')
+        [Environment]::GetEnvironmentVariable('Path', 'Machine')
+        (Join-Path $env:LOCALAPPDATA 'Microsoft\WinGet\Links')
+        (Join-Path $env:ProgramFiles 'WinGet\Links')
+    )
+    foreach ($directory in ($paths -split ';' | Where-Object { $_ })) {
+        $directory = [Environment]::ExpandEnvironmentVariables($directory.Trim().Trim('"'))
+        if (Test-Path -LiteralPath (Join-Path $directory 'helm.exe') -PathType Leaf) {
+            $env:Path += ";$directory"
+            break
+        }
+    }
 }
-
-$services = @{
-    "TunaEngine.MembersService" = "tunaengine-members-service:local"
-    "TunaEngine.EventsService" = "tunaengine-events-service:local"
-    "TunaEngine.DocumentsService" = "tunaengine-documents-service:local"
-    "TunaEngine.InventoryService" = "tunaengine-inventory-service:local"
-    "TunaEngine.Gateway" = "tunaengine-gateway:local"
+foreach ($command in 'minikube','helm','kubectl') {
+    if (!(Get-Command $command -ErrorAction SilentlyContinue)) { throw "Comando em falta no PATH: $command." }
 }
-
-foreach ($service in $services.Keys) {
-    $image = $services[$service]
-    Write-Host "Building $service as $image..."
-    docker build --tag $image `
-        --file "$root\$service\Dockerfile" "$root\$service"
-}
-
-kubectl config use-context docker-desktop
-
-kubectl apply -f "$root\k8s\namespace.yaml"
-kubectl apply -f "$root\k8s\configmap.yaml"
-
-kubectl create secret generic mongodb-secret `
-    --namespace tunaengine `
-    --from-literal="MongoDb__ConnectionString=$mongoUri" `
-    --dry-run=client -o yaml |
-    kubectl apply -f -
-
-kubectl apply -f "$root\k8s\deployments.yaml"
-kubectl apply -f "$root\k8s\services.yaml"
-kubectl apply -f "$root\k8s\ingress.yaml"
-
-kubectl rollout status deployment/gateway -n tunaengine --timeout=180s
-kubectl rollout status deployment/members-service -n tunaengine --timeout=180s
-kubectl rollout status deployment/events-service -n tunaengine --timeout=180s
-kubectl rollout status deployment/documents-service -n tunaengine --timeout=180s
-kubectl rollout status deployment/inventory-service -n tunaengine --timeout=180s
+& (Join-Path $PSScriptRoot 'scripts/build-minikube.ps1') -Profile $Profile
+helm upgrade --install $Release (Join-Path $PSScriptRoot chart) --kube-context $Profile --namespace $Namespace --create-namespace --wait --timeout 8m
+if ($LASTEXITCODE -ne 0) { throw 'O Helm falhou ao instalar ou atualizar a release.' }

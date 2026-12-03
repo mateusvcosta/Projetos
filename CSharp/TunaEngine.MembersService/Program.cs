@@ -1,4 +1,4 @@
-﻿using MongoDB.Driver;
+using MongoDB.Driver;
 using TunaEngine.MembersService.Interfaces;
 using TunaEngine.MembersService.Models;
 using TunaEngine.MembersService.Services;
@@ -23,14 +23,14 @@ builder.Services.AddControllers();
 var app = builder.Build();
 app.MapGet("/health", () => Results.Ok(new { status = "ok", service = "TunaEngine.MembersService" }));
 app.MapGet("/health/live", () => Results.Ok(new { status = "ok", service = "TunaEngine.MembersService" }));
-app.MapGet("/health/ready", async () =>
+app.MapGet("/health/ready", async (CancellationToken cancellationToken) =>
 {
     try
     {
         await app.Services.GetRequiredService<IMongoClient>()
             .GetDatabase(mongoSettings.MembersDatabaseName)
             .RunCommandAsync<MongoDB.Bson.BsonDocument>(
-                MongoDB.Bson.BsonDocument.Parse("{ ping: 1 }"));
+                MongoDB.Bson.BsonDocument.Parse("{ ping: 1 }"), cancellationToken: cancellationToken);
         return Results.Ok(new { status = "ready", service = "TunaEngine.MembersService" });
     }
     catch (Exception exception)

@@ -1,0 +1,79 @@
+name: SCC
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: CSharp
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet test tests/Domain.Tests --configuration Release --logger "trx;LogFileName=domain.trx"
+      - run: python3 -m unittest discover -s orchestrator -v
+      - uses: azure/setup-helm@v4
+        with:
+          version: v3.17.3
+      - run: helm lint --strict chart
+      - run: helm template scc chart --namespace scc >/dev/null
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: domain-test-results
+          path: CSharp/tests/Domain.Tests/TestResults/*.trx
+
+  cluster:
+    needs: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      packages: write
+    defaults:
+      run:
+        working-directory: CSharp
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/setup-helm@v4
+        with:
+          version: v3.17.3
+      - uses: medyagh/setup-minikube@v0.0.19
+        with:
+          driver: docker
+          cpus: 2
+          memory: 3800m
+      - name: Build six images and load into Minikube
+        run: |
+          set -euo pipefail
+          for pair in gateway:TunaEngine.Gateway documents:TunaEngine.DocumentsService events:TunaEngine.EventsService members:TunaEngine.MembersService inventory:TunaEngine.InventoryService orchestrator:orchestrator; do
+            name="tunaengine-${pair%%:*}:local"
+            docker build --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" -t "$name" "${pair#*:}"
+            minikube image load "$name"
+          done
+      - run: helm install scc chart --namespace scc-ci --create-namespace --wait --timeout 8m
+      - name: Validate gateway, AI policies and database persistence
+        run: python3 scripts/smoke.py --namespace scc-ci --replace-mongo | tee smoke.log
+        shell: bash
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cluster-evidence
+          path: CSharp/smoke.log
+          if-no-files-found: ignore
+      - name: Publish tested images to GHCR
+        if: github.event_name == 'push' && (github.ref_name == github.event.repository.default_branch || startsWith(github.ref, 'refs/tags/'))
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          for service in gateway documents events members inventory orchestrator; do
+            target="ghcr.io/${GITHUB_REPOSITORY,,}-$service:$GITHUB_SHA"
+            docker tag "tunaengine-$service:local" "$target"
+            docker push "$target"
+          done

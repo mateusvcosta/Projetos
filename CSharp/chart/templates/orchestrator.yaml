@@ -1,0 +1,82 @@
+{{- $name := printf "%s-orchestrator" .Release.Name }}
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: {{ $name }}}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: {name: {{ $name }}}
+rules:
+  - apiGroups: [apps]
+    resources: [deployments/scale]
+    verbs: [patch]
+    resourceNames:
+      {{- range $svc, $_ := .Values.apis }}
+      - {{ $.Release.Name }}-{{ $svc }}
+      {{- end }}
+  - apiGroups: [""]
+    resources: [resourcequotas]
+    verbs: [patch]
+    resourceNames: [{{ .Release.Name }}-budget]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: {{ $name }}}
+subjects: [{kind: ServiceAccount, name: {{ $name }}, namespace: {{ .Release.Namespace }}}]
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: Role, name: {{ $name }}}
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata: {name: {{ .Release.Name }}-budget}
+spec:
+  hard: {limits.cpu: {{ .Values.orchestrator.quotaCpu | quote }}}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: {{ $name }}}
+data:
+  RELEASE: {{ .Release.Name | quote }}
+  NAMESPACE: {{ .Release.Namespace | quote }}
+  SERVICES: {{ keys .Values.apis | sortAlpha | join "," | quote }}
+  MAX_CPU: {{ .Values.orchestrator.maxQuotaCpu | quote }}
+  MAX_REPLICAS: {{ .Values.orchestrator.maxReplicas | quote }}
+  MODEL_ENDPOINT: {{ default "" .Values.orchestrator.modelEndpoint | quote }}
+  MODEL_NAME: {{ default "" .Values.orchestrator.modelName | quote }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: {{ $name }}}
+spec:
+  replicas: {{ .Values.orchestrator.replicas }}
+  selector:
+    matchLabels: {app: {{ $name }}}
+  template:
+    metadata:
+      labels: {app: {{ $name }}}
+      annotations:
+        config-hash: {{ (list .Values.orchestrator (keys .Values.apis | sortAlpha)) | toJson | sha256sum }}
+    spec:
+      serviceAccountName: {{ $name }}
+      containers:
+        - name: orchestrator
+          image: {{ printf "%sorchestrator:%s" .Values.image.prefix .Values.image.tag | quote }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports: [{name: http, containerPort: 8080}]
+          envFrom: [{configMapRef: {name: {{ $name }}}}]
+          env:
+            - name: OPERATOR_TOKEN
+              valueFrom: {secretKeyRef: {name: {{ .Release.Name }}-credentials, key: operator}}
+            {{- with .Values.orchestrator.modelKeySecret }}
+            - name: MODEL_KEY
+              valueFrom: {secretKeyRef: {name: {{ . }}, key: apiKey}}
+            {{- end }}
+          readinessProbe: {httpGet: {path: /health/ready, port: http}}
+          livenessProbe: {httpGet: {path: /health/live, port: http}}
+          resources: {{ toYaml .Values.orchestrator.resources | nindent 12 }}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: {{ $name }}}
+spec:
+  selector: {app: {{ $name }}}
+  ports: [{name: http, port: {{ .Values.orchestrator.port }}, targetPort: http}]

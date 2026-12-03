@@ -1,0 +1,6 @@
+apiVersion: v2
+name: tunaengine
+description: Plataforma de gestão de tunas em Minikube
+type: application
+version: 1.0.0
+appVersion: "1.0"
