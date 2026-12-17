@@ -7,6 +7,6 @@ FROM python:3.12-slim
 WORKDIR /app
 COPY --from=build /wheels /wheels
 RUN pip install --no-cache-dir --no-index --find-links=/wheels fastapi uvicorn kubernetes && rm -rf /wheels
-COPY policy.py server.py ./
+COPY model_client.py policy.py server.py ./
 USER 65532:65532
 CMD ["python","-m","uvicorn","server:app","--host","0.0.0.0","--port","8080"]

@@ -3,8 +3,9 @@
 ## Minikube with Helm
 
 For a complete Minikube deployment managed as one Helm release, follow
-[`helm/tunaengine/README.md`](../helm/tunaengine/README.md). The chart installs
-the gateway, all API services, MongoDB, and MongoDB's persistent volume claim.
+[`chart/README.md`](../chart/README.md). The chart installs the gateway, all
+five API services, the orchestrator, MongoDB, and MongoDB's persistent volume
+claim.
 
 ## Existing manifest workflow
 

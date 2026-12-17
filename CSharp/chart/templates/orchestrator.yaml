@@ -1,4 +1,8 @@
 {{- $name := printf "%s-orchestrator" .Release.Name }}
+{{- $image := default dict .Values.orchestrator.image }}
+{{- $repository := default (printf "%sorchestrator" .Values.image.prefix) $image.repository }}
+{{- $tag := default .Values.image.tag $image.tag }}
+{{- $pullPolicy := default .Values.image.pullPolicy $image.pullPolicy }}
 apiVersion: v1
 kind: ServiceAccount
 metadata: {name: {{ $name }}}
@@ -39,6 +43,7 @@ data:
   NAMESPACE: {{ .Release.Namespace | quote }}
   SERVICES: {{ keys .Values.apis | sortAlpha | join "," | quote }}
   MAX_CPU: {{ .Values.orchestrator.maxQuotaCpu | quote }}
+  DEFAULT_CPU_QUOTA: {{ .Values.orchestrator.quotaCpu | quote }}
   MAX_REPLICAS: {{ .Values.orchestrator.maxReplicas | quote }}
   MODEL_ENDPOINT: {{ default "" .Values.orchestrator.modelEndpoint | quote }}
   MODEL_NAME: {{ default "" .Values.orchestrator.modelName | quote }}
@@ -59,8 +64,8 @@ spec:
       serviceAccountName: {{ $name }}
       containers:
         - name: orchestrator
-          image: {{ printf "%sorchestrator:%s" .Values.image.prefix .Values.image.tag | quote }}
-          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          image: {{ printf "%s:%s" $repository $tag | quote }}
+          imagePullPolicy: {{ $pullPolicy }}
           ports: [{name: http, containerPort: 8080}]
           envFrom: [{configMapRef: {name: {{ $name }}}}]
           env:

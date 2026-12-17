@@ -99,6 +99,16 @@ MauiProgram.cs
 [frameworkPacks]
 Microsoft.NETCore.App.Ref
 
+[frameworkAnalyzerReferences]
+interceptorsNamespaces=Microsoft.Extensions.Validation.Generated;Microsoft.Maui.Controls.Generated
+frameworkPacks=Microsoft.NETCore.App.Ref
+Microsoft.NETCore.App.Ref/Microsoft.Interop.ComInterfaceGenerator.dll
+Microsoft.NETCore.App.Ref/Microsoft.Interop.JavaScript.JSImportGenerator.dll
+Microsoft.NETCore.App.Ref/Microsoft.Interop.LibraryImportGenerator.dll
+Microsoft.NETCore.App.Ref/Microsoft.Interop.SourceGeneration.dll
+Microsoft.NETCore.App.Ref/System.Text.Json.SourceGeneration.dll
+Microsoft.NETCore.App.Ref/System.Text.RegularExpressions.Generator.dll
+
 [metadataReferences]
 <DOTNET>/packs/Microsoft.iOS.Ref.net10.0_27.1/27.1.10018/ref/net10.0/Microsoft.iOS.dll
 <NUGET>/

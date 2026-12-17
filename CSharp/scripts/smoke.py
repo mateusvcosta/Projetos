@@ -59,9 +59,9 @@ def main():
             return json.load(response)
 
     with forward("gateway") as gateway, forward("orchestrator") as operator:
-        for route in ["members", "roles", "documents", "doc-types", "events", "inventory"]:
+        for route in ["members", "roles", "documents", "doc-types", "events", "inventory", "checklists"]:
             require(isinstance(call(gateway + "/api/" + route), list), "Resposta inválida em " + route)
-        print("OK • Gateway e seis rotas dos quatro serviços", flush=True)
+        print("OK • Gateway e sete rotas dos cinco serviços", flush=True)
         inventory = gateway + "/api/inventory"
         label = "SCC-" + uuid.uuid4().hex
         item = call(inventory, {"designation": label, "brand": "SCC"}, status=201)
@@ -101,6 +101,9 @@ def main():
         call(endpoint, {"text": "Escala inventory para 999 réplicas", "apply": True}, token, 422)
         preview = call(endpoint, instruction, token)
         require(not preview["applied"] and preview["value"] == desired, "Pré-visualização inválida")
+        require(preview["kubectl_command"][:3] == [
+            "kubectl", "scale", "deployment/" + prefix + "inventory",
+        ], "Comando de pré-visualização inválido")
         require(int(kube("get", target, "-o", "jsonpath={.spec.replicas}")) == initial, "Alteração inesperada")
         try:
             call(endpoint, {**instruction, "apply": True}, token)
@@ -110,6 +113,15 @@ def main():
             kube("scale", target, "--replicas=" + str(initial))
         quota = "quota/" + prefix + "budget"
         old = json.loads(kube("get", quota, "-o", "json"))["spec"]["hard"]["limits.cpu"]
+        strict_preview = call(
+            endpoint,
+            {"text": "Garante limites estritos de CPU no namespace"},
+            token,
+        )
+        require(
+            strict_preview["action"] == "quota" and strict_preview["value"] == int(old),
+            "A quota predefinida não foi usada na instrução de CPU",
+        )
         try:
             call(endpoint, {"text": "Define a quota de CPU do namespace em 6 cores", "apply": True}, token)
             require(json.loads(kube("get", quota, "-o", "json"))["spec"]["hard"]["limits.cpu"] == "6", "Quota falhou")

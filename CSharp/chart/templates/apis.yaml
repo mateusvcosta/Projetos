@@ -1,5 +1,9 @@
 {{- range $name, $api := .Values.apis }}
 {{- $app := printf "%s-%s" $.Release.Name $name }}
+{{- $image := default dict $api.image }}
+{{- $repository := default (printf "%s%s" $.Values.image.prefix $name) $image.repository }}
+{{- $tag := default $.Values.image.tag $image.tag }}
+{{- $pullPolicy := default $.Values.image.pullPolicy $image.pullPolicy }}
 ---
 apiVersion: v1
 kind: ConfigMap
@@ -38,8 +42,8 @@ spec:
       automountServiceAccountToken: false
       containers:
         - name: {{ $name }}
-          image: {{ printf "%s%s:%s" $.Values.image.prefix $name $.Values.image.tag | quote }}
-          imagePullPolicy: {{ $.Values.image.pullPolicy }}
+          image: {{ printf "%s:%s" $repository $tag | quote }}
+          imagePullPolicy: {{ $pullPolicy }}
           ports: [{name: http, containerPort: {{ $.Values.containerPort }}}]
           envFrom: [{configMapRef: {name: {{ $app }}}}]
           {{- if $api.database }}
@@ -63,6 +67,19 @@ kind: Service
 metadata:
   name: {{ $app }}
 spec:
+  {{- with $api.service }}
+  {{- if .type }}
+  type: {{ .type }}
+  {{- end }}
+  {{- end }}
   selector: {app: {{ $app }}}
-  ports: [{name: http, port: {{ $api.port }}, targetPort: http}]
+  ports:
+    - name: http
+      port: {{ $api.port }}
+      targetPort: http
+      {{- with $api.service }}
+      {{- if .nodePort }}
+      nodePort: {{ .nodePort }}
+      {{- end }}
+      {{- end }}
 {{- end }}

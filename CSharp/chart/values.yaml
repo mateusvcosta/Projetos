@@ -10,11 +10,15 @@ resources:
 env:
   DOTNET_ENVIRONMENT: Production
 apis:
-  gateway: {port: 8080}
+  gateway:
+    port: 8080
+    service:
+      type: NodePort
   inventory: {port: 8080, database: Inventory, dbKeys: [InventoryDatabaseName]}
   documents: {port: 8080, database: Documents, dbKeys: [DocumentsDatabaseName, DocumentTypesDatabaseName]}
   members: {port: 8080, database: Members, dbKeys: [MembersDatabaseName, RolesDatabaseName]}
   events: {port: 8080, database: Events, dbKeys: [EventsDatabaseName]}
+  checklists: {port: 8080, database: Checklists, dbKeys: [ChecklistsDatabaseName]}
 mongo:
   image: mongo:7.0
   port: 27017

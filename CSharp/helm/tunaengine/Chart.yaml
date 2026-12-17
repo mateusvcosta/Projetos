@@ -1,6 +1,7 @@
 apiVersion: v2
 name: tunaengine
-description: Helm chart for the TunaEngine services and MongoDB
+description: Legacy reference chart; use the repository chart for Minikube deployments
 type: application
 version: 0.1.0
 appVersion: "1.0.0"
+deprecated: true
